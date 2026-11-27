@@ -308,7 +308,7 @@
         const bs = (db.bookings || []).filter((b) => b.coach_id === c.id);
         const live = bs.filter((b) => ["pending", "confirmed", "completed", "no_show"].includes(b.status));
         const bl = db.coach_billing.find((x) => x.coach_id === c.id) || { coach_id: c.id, plan_status: "pending", live_since: null, commitment_months: 12,
-          monthly_cents: 7900, paid_until: null, cancel_requested_at: null, notes: null };
+          monthly_cents: 4900, paid_until: null, cancel_requested_at: null, notes: null };
         return { id: c.id, slug: c.slug, display_name: c.display_name, city: c.city, status: c.status, custom_domain: c.custom_domain || null,
           notify_email: c.notify_email || null, directory_listed: c.directory_listed !== false, created_at: c.created_at || null,
           owner_email: c.notify_email || null, last_sign_in_at: null, invite_pending: false,
@@ -624,7 +624,7 @@
       adminSetBilling: async (coachId, patch) => {
         db.coach_billing = db.coach_billing || [];
         let r = db.coach_billing.find((x) => x.coach_id === coachId);
-        if (!r) { r = { coach_id: coachId, plan_status: "pending", live_since: null, commitment_months: 12, monthly_cents: 7900, paid_until: null, cancel_requested_at: null, notes: null }; db.coach_billing.push(r); }
+        if (!r) { r = { coach_id: coachId, plan_status: "pending", live_since: null, commitment_months: 12, monthly_cents: 4900, paid_until: null, cancel_requested_at: null, notes: null }; db.coach_billing.push(r); }
         Object.assign(r, patch); save();
         return delay(clone(r));
       },
@@ -645,7 +645,7 @@
       adminCreateInvoice: async (coachId, kind, client, periodStart, notes) => {
         db.invoices = db.invoices || []; db.coach_billing = db.coach_billing || [];
         let b = db.coach_billing.find((x) => x.coach_id === coachId);
-        if (!b) { b = { coach_id: coachId, plan_status: "pending", live_since: null, commitment_months: 12, monthly_cents: 7900, paid_until: null, cancel_requested_at: null, notes: null }; db.coach_billing.push(b); }
+        if (!b) { b = { coach_id: coachId, plan_status: "pending", live_since: null, commitment_months: 12, monthly_cents: 4900, paid_until: null, cancel_requested_at: null, notes: null }; db.coach_billing.push(b); }
         if (!String((client && client.name) || "").trim()) throw new ApiError("Nom du client obligatoire sur la facture.", "INVALID_INPUT");
         const today = new Date().toISOString().slice(0, 10);
         const addM = (ymd, n) => { const d = new Date(ymd + "T12:00:00"); d.setMonth(d.getMonth() + n); return d.toISOString().slice(0, 10); };
@@ -689,10 +689,10 @@
         const due = new Date(Date.now() + 7 * 864e5).toISOString().slice(0, 10);
         return delay({ payment: { iban: "FR76 0000 0000 0000 0000 0000 000", bic: "EXEMPLE", bank_name: "Banque exemple", stripe_link_monthly: "https://buy.stripe.com/exemple" },
           invoices: [
-            { id: "demo-inv-2", number: "FA-2026-0002", kind: "monthly", status: "issued", issued_on: today, due_on: due, period_start: today, period_end: due, total_cents: 7900,
-              lines: [{ label: "Abonnement PCW Padel Coach, 1 mois", qty: 1, unit_cents: 7900 }], client: { name: "Lucas Ferrand", email: "coach@exemple.fr" }, pay_url: "https://buy.stripe.com/exemple" },
-            { id: "demo-inv-1", number: "FA-2026-0001", kind: "monthly", status: "paid", issued_on: "2026-10-01", due_on: "2026-10-08", paid_on: "2026-10-03", period_start: "2026-10-01", period_end: "2026-10-31", total_cents: 7900,
-              lines: [{ label: "Abonnement PCW Padel Coach, 1 mois", qty: 1, unit_cents: 7900 }], client: { name: "Lucas Ferrand", email: "coach@exemple.fr" } },
+            { id: "demo-inv-2", number: "FA-2026-0002", kind: "monthly", status: "issued", issued_on: today, due_on: due, period_start: today, period_end: due, total_cents: 4900,
+              lines: [{ label: "Abonnement PCW Padel Coach, 1 mois", qty: 1, unit_cents: 4900 }], client: { name: "Lucas Ferrand", email: "coach@exemple.fr" }, pay_url: "https://buy.stripe.com/exemple" },
+            { id: "demo-inv-1", number: "FA-2026-0001", kind: "monthly", status: "paid", issued_on: "2026-10-01", due_on: "2026-10-08", paid_on: "2026-10-03", period_start: "2026-10-01", period_end: "2026-10-31", total_cents: 4900,
+              lines: [{ label: "Abonnement PCW Padel Coach, 1 mois", qty: 1, unit_cents: 4900 }], client: { name: "Lucas Ferrand", email: "coach@exemple.fr" } },
           ] });
       },
       adminSetInvoicePaymentUrl: async () => {},
